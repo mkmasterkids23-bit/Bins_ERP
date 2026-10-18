@@ -1,0 +1,24 @@
+{
+  "name": "axonerp-clone",
+  "version": "1.0.0",
+  "description": "",
+  "main": "generate-docs.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mkmasterkids23-bit/Bins_ERP.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/mkmasterkids23-bit/Bins_ERP/issues"
+  },
+  "homepage": "https://github.com/mkmasterkids23-bit/Bins_ERP#readme",
+  "dependencies": {
+    "formidable": "^3.5.4"
+  }
+}

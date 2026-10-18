@@ -1,0 +1,269 @@
+{
+  "siteTitle": "Bins ERP",
+  "siteDescription": "Pakistan's best enterprise resource planning solutions",
+  "headerLogo": "images/logo.png",
+  "headerDarkLogo": "images/dark-logo.png",
+  "heroLogo": "images/hero-logo.png",
+  "favicon": "images/favicon.ico",
+  "navItems": [
+    {
+      "label": "Company",
+      "href": "#about"
+    },
+    {
+      "label": "Docs",
+      "href": "docs.html"
+    },
+    {
+      "label": "Community",
+      "href": "community.html"
+    },
+    {
+      "label": "Our Clients",
+      "href": "our-clients.html"
+    }
+  ],
+  "heroContent": {
+    "badge": "Trusted by 500+ businesses",
+    "titleThin": "Automate Your",
+    "titleBold": "Business",
+    "subtitle": "We provide Pakistan's best enterprise resource planning solution, featuring many easy and affordable options.",
+    "ctaText": "Get Started",
+    "ctaLink": "#features",
+    "ghostText": "View Pricing",
+    "ghostLink": "#pricing"
+  },
+  "features": {
+    "label": "Features",
+    "title": "Designed to address your needs",
+    "items": [
+      {
+        "title": "2 Minutes Setup",
+        "desc": "Get your company's ERP system up and running in under 2 minutes.",
+        "color": "green"
+      },
+      {
+        "title": "User-Based Security",
+        "desc": "Grant specific permissions to users based on their roles and responsibilities.",
+        "color": "blue"
+      },
+      {
+        "title": "Comprehensive Reports & Backups",
+        "desc": "Get detailed insights and reliable backups to keep your data secure and up-to-date.",
+        "color": "purple"
+      },
+      {
+        "title": "Sleek Design, Intuitive Experience",
+        "desc": "Navigate with ease and manage your business effortlessly using our user-friendly interface.",
+        "color": "orange"
+      },
+      {
+        "title": "Access Anytime, Anywhere",
+        "desc": "Stay connected to your business no matter where you are, with our cloud-based access.",
+        "color": "pink"
+      },
+      {
+        "title": "Certified E-Invoicing",
+        "desc": "Officially integrated with trusted government and digital platforms for compliant operations.",
+        "color": "teal"
+      }
+    ]
+  },
+  "eInvoicing": {
+    "label": "Compliance",
+    "title": "Certified E-Invoicing Compliance",
+    "desc": "Bins ERP is officially integrated with trusted government and digital platforms, ensuring secure, compliant, and automated business operations."
+  },
+  "modules": {
+    "label": "Modules",
+    "title": "Modules of Bins ERP",
+    "desc": "The modules of Bins ERP are designed to help you manage your business operations efficiently.",
+    "items": [
+      {
+        "title": "Account Management",
+        "desc": "Effortlessly manage your financial accounts, track transactions, and generate reports."
+      },
+      {
+        "title": "Purchase Management",
+        "desc": "Streamline your purchasing process with automated workflows and detailed tracking."
+      },
+      {
+        "title": "Sales Management",
+        "desc": "Manage sales operations, track customer interactions, and close deals efficiently."
+      },
+      {
+        "title": "Inventory Management",
+        "desc": "Keep your inventory organized, track stock levels, and receive real-time updates."
+      },
+      {
+        "title": "Project Management",
+        "desc": "Plan, execute, and monitor projects to ensure they stay on track with timely progress updates."
+      },
+      {
+        "title": "HR Management",
+        "desc": "Handle employee records, manage payroll, and streamline HR processes for better productivity."
+      }
+    ]
+  },
+  "appSection": {
+    "label": "Mobile App",
+    "title": "Bins Order Booking",
+    "desc": "Bins ERP is a fast, reliable, and offline-friendly platform for managing customers, orders, payments, and field activities.",
+    "features": [
+      "Offline Data Storage",
+      "Customer Management",
+      "Product & Order Management",
+      "Payment Recovery",
+      "Live Location Tracking",
+      "Activity Summary",
+      "Easy & Clean UI"
+    ],
+    "stats": [
+      {
+        "value": "5K+",
+        "label": "Downloads"
+      },
+      {
+        "value": "500+",
+        "label": "Active Users"
+      },
+      {
+        "value": "1K+",
+        "label": "Daily Orders"
+      },
+      {
+        "value": "4.9★",
+        "label": "Rating"
+      }
+    ]
+  },
+  "aboutSection": {
+    "label": "About Us",
+    "title": "Our mission is to provide businesses with intuitive, powerful tools that enhance decision-making and operational efficiency.",
+    "desc": "Through our ERP platform, we help companies of all sizes optimize their processes, reduce costs, and unlock new opportunities for growth.",
+    "stats": [
+      {
+        "value": "500+",
+        "label": "Active Users"
+      },
+      {
+        "value": "200+",
+        "label": "Reviews"
+      },
+      {
+        "value": "300+",
+        "label": "Downloads"
+      },
+      {
+        "value": "4.5+",
+        "label": "Rating"
+      }
+    ]
+  },
+  "pricing": {
+    "label": "Pricing",
+    "title": "Pricing Based on Your Success",
+    "desc": "We offer a single price for all our services. We believe that pricing is a critical component of any successful business.",
+    "plans": [
+      {
+        "title": "Lifetime License Access For Offline Users",
+        "desc": "Unlimited Users - Works entirely without internet.",
+        "price": "PKR 55,000",
+        "period": "One-time payment",
+        "btnText": "Download Now",
+        "btnLink": "#",
+        "features": [
+          "No limits",
+          "No monthly fees",
+          "Just freedom"
+        ]
+      },
+      {
+        "title": "Yearly Plan",
+        "desc": "Unlock savings with an annual commitment!",
+        "price": "PKR 17,399",
+        "period": "per user / year",
+        "btnText": "Get Started Now",
+        "btnLink": "#contact",
+        "badge": "45% OFF",
+        "featured": true,
+        "features": [
+          "Cloud access",
+          "Regular updates",
+          "Priority support"
+        ]
+      },
+      {
+        "title": "5 Years Cloud Base",
+        "desc": "One-time payment for 5 years of cloud access with updates & support.",
+        "price": "PKR 79,999",
+        "period": "one user / 5 years",
+        "btnText": "Get 5 Years Access",
+        "btnLink": "#",
+        "features": [
+          "5 years access",
+          "All updates included",
+          "Full support"
+        ]
+      }
+    ]
+  },
+  "testimonials": {
+    "label": "Testimonials",
+    "title": "What our users say",
+    "desc": "From intuitive design to powerful features, Bins ERP has become an essential ERP for users around the world.",
+    "items": [
+      {
+        "text": "This ERP revolutionized our operations, streamlining finance and inventory. The cloud-based platform keeps us productive, even remotely.",
+        "name": "Briana Patton",
+        "role": "Operations Manager"
+      },
+      {
+        "text": "Implementing this ERP was smooth and quick. The customizable, user-friendly interface made team training effortless.",
+        "name": "Bilal Ahmed",
+        "role": "IT Manager"
+      },
+      {
+        "text": "The support team is exceptional, guiding us through setup and providing ongoing assistance, ensuring our satisfaction.",
+        "name": "Saman Malik",
+        "role": "Customer Support Lead"
+      },
+      {
+        "text": "This ERP's seamless integration enhanced our business operations and efficiency. Highly recommend for its intuitive interface.",
+        "name": "Omar Raza",
+        "role": "CEO"
+      },
+      {
+        "text": "Its robust features and quick support have transformed our workflow, making us significantly more efficient.",
+        "name": "Zainab Hussain",
+        "role": "Project Manager"
+      },
+      {
+        "text": "The smooth implementation exceeded expectations. It streamlined processes, improving overall business performance.",
+        "name": "Aliza Khan",
+        "role": "Business Analyst"
+      },
+      {
+        "text": "Our business functions improved with a user-friendly design and positive customer feedback.",
+        "name": "Farhan Siddiqui",
+        "role": "Marketing Director"
+      },
+      {
+        "text": "They delivered a solution that exceeded expectations, understanding our needs and enhancing our operations.",
+        "name": "Sana Sheikh",
+        "role": "Sales Manager"
+      },
+      {
+        "text": "Using this ERP, our online presence and conversions significantly improved, boosting business performance.",
+        "name": "Hassan Ali",
+        "role": "E-commerce Manager"
+      }
+    ]
+  },
+  "ctaSection": {
+    "title": "Start for Free Today!",
+    "desc": "Begin your 6-day free trial today to fully explore and experience all the features and benefits we offer."
+  },
+  "footerText": "© Bins ERP. All rights reserved 2026",
+  "sections": {}
+}
