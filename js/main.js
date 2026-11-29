@@ -1,5 +1,6 @@
 // Theme toggle
 const themeToggle = () => {
+  if (document.body.classList.contains('landing-home')) return;
   const html = document.documentElement;
   const current = html.getAttribute('data-theme');
   const next = current === 'dark' ? 'light' : 'dark';
@@ -9,13 +10,15 @@ const themeToggle = () => {
 
 // Initialize theme
 const initTheme = () => {
-  const saved = localStorage.getItem('theme') || 'light';
-  document.documentElement.setAttribute('data-theme', saved);
+  const saved = localStorage.getItem('theme');
+  const isDarkOnlyLanding = document.body.classList.contains('landing-home');
+  document.documentElement.setAttribute('data-theme', !isDarkOnlyLanding && saved === 'light' ? 'light' : 'dark');
 };
 
 // Mobile nav
 const toggleMobileNav = () => {
-  document.getElementById('mobileNav').classList.toggle('open');
+  const mobileNav = document.getElementById('mobileNav');
+  if (mobileNav) mobileNav.classList.toggle('open');
 };
 
 // Mobile submenu toggle
@@ -136,36 +139,27 @@ const initDocsSidebar = () => {
   });
 };
 
-// Hero Particles Animation (hero section only) - lime only
-const initHeroParticles = () => {
-  const container = document.getElementById('hero-particles');
-  if (!container) return;
-  
-  for (let i = 0; i < 20; i++) {
-    const particle = document.createElement('div');
-    particle.className = 'hero-particle';
-    
-    const size = 3 + Math.random() * 4;
-    const x = Math.random() * 100;
-    const y = Math.random() * 80;
-    const duration = 8 + Math.random() * 10;
-    const delay = Math.random() * 5;
-    const moveX = -15 + Math.random() * 30;
-    const moveY = -30 + Math.random() * 60;
-    
-    particle.style.cssText = `
-      left: ${x}%;
-      top: ${y}%;
-      --size: ${size}px;
-      --duration: ${duration}s;
-      --delay: ${delay}s;
-      --moveX: ${moveX}px;
-      --moveY: ${moveY}px;
-      --color: #C8E614;
-    `;
-    
-    container.appendChild(particle);
+const initLandingReveals = () => {
+  const elements = document.querySelectorAll(
+    '.animate-on-scroll, .reveal, .reveal-left, .reveal-right, .reveal-scale, .logos-section, .footer'
+  );
+
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    elements.forEach(element => element.classList.add('visible'));
+    return;
   }
+
+  document.documentElement.classList.add('motion-ready');
+  const observer = new IntersectionObserver((entries, currentObserver) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        currentObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -48px 0px' });
+
+  elements.forEach(element => observer.observe(element));
 };
 
 // Global Floating Particles - removed
@@ -299,20 +293,13 @@ const initStaggerReveal = () => {
 // Init
 document.addEventListener('DOMContentLoaded', () => {
   initTheme();
-  initScrollReveal();
-  initScrollAnimations();
+  initLandingReveals();
   initPricingTabs();
   initSmoothScroll();
   initHeaderScroll();
   animateCountersSmooth();
   initDocsSidebar();
-  initHeroParticles();
   initScrollProgress();
-  initRipple();
-  initSectionTransitions();
-  initMagneticButtons();
-  initTiltCards();
-  initStaggerReveal();
   initParallax();
   initTypingEffect();
   initSmoothReveal();
