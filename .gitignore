@@ -1,2 +1,6 @@
 .vercel
 node_modules/
+.env*.local
+.env.production
+.env
+data/admin-credentials.json

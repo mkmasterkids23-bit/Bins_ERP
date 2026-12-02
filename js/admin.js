@@ -1,7 +1,5 @@
 let settings = {};
 
-if (!sessionStorage.getItem('adminToken')) { window.location.href = 'admin.html'; }
-
 // Sidebar nav
 document.querySelectorAll('.sidebar-nav .nav-item').forEach(item => {
   item.addEventListener('click', (e) => {
@@ -19,19 +17,89 @@ document.getElementById('menuToggle').addEventListener('click', () => {
   document.querySelector('.admin-sidebar').classList.toggle('open');
 });
 
-document.getElementById('logoutBtn').addEventListener('click', (e) => {
+document.getElementById('logoutBtn').addEventListener('click', async (e) => {
   e.preventDefault();
-  sessionStorage.removeItem('adminToken');
-  window.location.href = 'admin.html';
+  try {
+    const response = await fetch('/api/admin/logout', {
+      method: 'POST',
+      credentials: 'same-origin',
+    });
+    if (!response.ok) {
+      showToast('Could not sign out. Please try again.', true);
+      return;
+    }
+    window.location.href = 'admin.html';
+  } catch {
+    showToast('Could not sign out. Please try again.', true);
+  }
 });
+
+document.getElementById('changePasswordForm').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const currentPassword = document.getElementById('currentPassword').value;
+  const newPassword = document.getElementById('newPassword').value;
+  const confirmPassword = document.getElementById('confirmPassword').value;
+  const button = document.getElementById('changePasswordButton');
+
+  if (newPassword !== confirmPassword) {
+    showToast('The new passwords do not match.', true);
+    return;
+  }
+
+  button.disabled = true;
+  try {
+    const response = await fetch('/api/admin/change-password', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'same-origin',
+      body: JSON.stringify({ currentPassword, newPassword }),
+    });
+    const data = await response.json();
+    if (!response.ok) {
+      showToast(data.error || 'Password update failed.', true);
+      return;
+    }
+
+    document.getElementById('changePasswordForm').reset();
+    showToast('Password updated. Other sessions have been signed out.');
+  } catch {
+    showToast('Password update failed. Please try again.', true);
+  } finally {
+    button.disabled = false;
+  }
+});
+
+async function initializeAdmin() {
+  try {
+    const response = await fetch('/api/admin/session', {
+      credentials: 'same-origin',
+      cache: 'no-store',
+    });
+    if (!response.ok) throw new Error('Admin session is not valid.');
+    document.body.classList.remove('admin-auth-pending');
+    await loadSettings();
+  } catch {
+    window.location.replace('admin.html');
+  }
+}
 
 // Load
 async function loadSettings() {
   try {
-    const res = await fetch('/api/settings');
-    settings = await res.json();
+    const res = await fetch('/api/settings', {
+      credentials: 'same-origin',
+      cache: 'no-store',
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Failed to load settings.');
+    if (!data || typeof data !== 'object' || Array.isArray(data)) {
+      throw new Error('The settings response is invalid.');
+    }
+    settings = data;
     applySettings();
-  } catch { showToast('Failed to load settings', true); }
+  } catch (error) {
+    showToast(error.message || 'Failed to load settings.', true);
+  }
 }
 
 function applySettings() {
@@ -103,7 +171,7 @@ function applySettings() {
 async function saveGeneral() {
   settings.siteTitle = document.getElementById('siteTitle').value;
   settings.siteDescription = document.getElementById('siteDescription').value;
-  await saveSettings();
+  if (!await saveSettings()) return;
   showToast('General settings saved');
 }
 
@@ -116,15 +184,19 @@ async function uploadLogo(key) {
   const formData = new FormData();
   formData.append('file', input.files[0]);
   try {
-    const res = await fetch('/api/upload', { method: 'POST', body: formData });
+    const res = await fetch('/api/upload', {
+      method: 'POST',
+      credentials: 'same-origin',
+      body: formData,
+    });
     const data = await res.json();
-    if (data.success) {
+    if (res.ok && data.success) {
       settings[key] = data.path;
       document.querySelector('#' + previewMap[key] + ' img').src = data.path + '?t=' + Date.now();
-      await saveSettings();
+      if (!await saveSettings()) return;
       showToast('Logo uploaded');
-    } else showToast('Upload failed', true);
-  } catch { showToast('Upload failed', true); }
+    } else showToast(data.error || 'Upload failed.', true);
+  } catch { showToast('Upload failed. Please try again.', true); }
 }
 
 // ===== MENU =====
@@ -142,9 +214,11 @@ async function addMenuItem() {
   if (!label || !href) { showToast('Fill both fields', true); return; }
   if (!settings.navItems) settings.navItems = [];
   settings.navItems.push({ label, href });
+  if (!await saveSettings()) return;
   document.getElementById('newMenuLabel').value = '';
   document.getElementById('newMenuHref').value = '';
-  await saveSettings(); renderMenuItems(); showToast('Menu item added');
+  renderMenuItems();
+  showToast('Menu item added');
 }
 function editMenuItem(i) {
   const item = settings.navItems[i];
@@ -154,13 +228,17 @@ function editMenuItem(i) {
   `, async () => {
     settings.navItems[i].label = document.getElementById('editLabel').value;
     settings.navItems[i].href = document.getElementById('editHref').value;
-    await saveSettings(); renderMenuItems(); showToast('Menu updated');
+    if (!await saveSettings()) return false;
+    renderMenuItems();
+    showToast('Menu updated');
   });
 }
 async function deleteMenuItem(i) {
   if (!confirm('Delete this menu item?')) return;
   settings.navItems.splice(i, 1);
-  await saveSettings(); renderMenuItems(); showToast('Menu item deleted');
+  if (!await saveSettings()) return;
+  renderMenuItems();
+  showToast('Menu item deleted');
 }
 
 // ===== HERO =====
@@ -175,7 +253,8 @@ async function saveHero() {
     ghostText: document.getElementById('heroGhostText').value,
     ghostLink: document.getElementById('heroGhostLink').value,
   };
-  await saveSettings(); showToast('Hero section saved');
+  if (!await saveSettings()) return;
+  showToast('Hero section saved');
 }
 
 // ===== FEATURES =====
@@ -191,7 +270,8 @@ async function saveFeaturesHeader() {
   if (!settings.features) settings.features = { items: [] };
   settings.features.label = document.getElementById('featuresLabel').value;
   settings.features.title = document.getElementById('featuresTitle').value;
-  await saveSettings(); showToast('Features header saved');
+  if (!await saveSettings()) return;
+  showToast('Features header saved');
 }
 async function addFeature() {
   const title = document.getElementById('newFeatureTitle').value.trim();
@@ -201,9 +281,11 @@ async function addFeature() {
   if (!settings.features) settings.features = { items: [] };
   if (!settings.features.items) settings.features.items = [];
   settings.features.items.push({ title, desc, color });
+  if (!await saveSettings()) return;
   document.getElementById('newFeatureTitle').value = '';
   document.getElementById('newFeatureDesc').value = '';
-  await saveSettings(); renderFeatures(); showToast('Feature added');
+  renderFeatures();
+  showToast('Feature added');
 }
 function editFeature(i) {
   const item = settings.features.items[i];
@@ -213,13 +295,17 @@ function editFeature(i) {
     <div class="form-group"><label>Color</label><select id="editFColor"><option value="green" ${item.color==='green'?'selected':''}>Green</option><option value="blue" ${item.color==='blue'?'selected':''}>Blue</option><option value="purple" ${item.color==='purple'?'selected':''}>Purple</option><option value="orange" ${item.color==='orange'?'selected':''}>Orange</option><option value="pink" ${item.color==='pink'?'selected':''}>Pink</option><option value="teal" ${item.color==='teal'?'selected':''}>Teal</option></select></div>
   `, async () => {
     settings.features.items[i] = { title: document.getElementById('editFTitle').value, desc: document.getElementById('editFDesc').value, color: document.getElementById('editFColor').value };
-    await saveSettings(); renderFeatures(); showToast('Feature updated');
+    if (!await saveSettings()) return false;
+    renderFeatures();
+    showToast('Feature updated');
   });
 }
 async function deleteFeature(i) {
   if (!confirm('Delete this feature?')) return;
   settings.features.items.splice(i, 1);
-  await saveSettings(); renderFeatures(); showToast('Feature deleted');
+  if (!await saveSettings()) return;
+  renderFeatures();
+  showToast('Feature deleted');
 }
 
 // ===== MODULES =====
@@ -236,7 +322,8 @@ async function saveModulesHeader() {
   settings.modules.label = document.getElementById('modulesLabel').value;
   settings.modules.title = document.getElementById('modulesTitle').value;
   settings.modules.desc = document.getElementById('modulesDesc').value;
-  await saveSettings(); showToast('Modules header saved');
+  if (!await saveSettings()) return;
+  showToast('Modules header saved');
 }
 async function addModule() {
   const title = document.getElementById('newModuleTitle').value.trim();
@@ -245,9 +332,11 @@ async function addModule() {
   if (!settings.modules) settings.modules = { items: [] };
   if (!settings.modules.items) settings.modules.items = [];
   settings.modules.items.push({ title, desc });
+  if (!await saveSettings()) return;
   document.getElementById('newModuleTitle').value = '';
   document.getElementById('newModuleDesc').value = '';
-  await saveSettings(); renderModules(); showToast('Module added');
+  renderModules();
+  showToast('Module added');
 }
 function editModule(i) {
   const item = settings.modules.items[i];
@@ -256,13 +345,17 @@ function editModule(i) {
     <div class="form-group"><label>Description</label><textarea id="editMDesc" rows="2">${esc(item.desc)}</textarea></div>
   `, async () => {
     settings.modules.items[i] = { title: document.getElementById('editMTitle').value, desc: document.getElementById('editMDesc').value };
-    await saveSettings(); renderModules(); showToast('Module updated');
+    if (!await saveSettings()) return false;
+    renderModules();
+    showToast('Module updated');
   });
 }
 async function deleteModule(i) {
   if (!confirm('Delete this module?')) return;
   settings.modules.items.splice(i, 1);
-  await saveSettings(); renderModules(); showToast('Module deleted');
+  if (!await saveSettings()) return;
+  renderModules();
+  showToast('Module deleted');
 }
 
 // ===== PRICING =====
@@ -279,7 +372,8 @@ async function savePricingHeader() {
   settings.pricing.label = document.getElementById('pricingLabel').value;
   settings.pricing.title = document.getElementById('pricingTitle').value;
   settings.pricing.desc = document.getElementById('pricingDesc').value;
-  await saveSettings(); showToast('Pricing header saved');
+  if (!await saveSettings()) return;
+  showToast('Pricing header saved');
 }
 async function addPricingPlan() {
   const title = document.getElementById('newPlanTitle').value.trim();
@@ -296,8 +390,10 @@ async function addPricingPlan() {
     featured: document.getElementById('newPlanFeatured').value === 'true',
     features: document.getElementById('newPlanFeatures').value.split('\n').filter(f => f.trim()),
   });
+  if (!await saveSettings()) return;
   ['newPlanTitle','newPlanDesc','newPlanPrice','newPlanPeriod','newPlanBtnText','newPlanBtnLink','newPlanBadge','newPlanFeatures'].forEach(id => document.getElementById(id).value = '');
-  await saveSettings(); renderPricing(); showToast('Plan added');
+  renderPricing();
+  showToast('Plan added');
 }
 function editPlan(i) {
   const p = settings.pricing.plans[i];
@@ -317,13 +413,17 @@ function editPlan(i) {
       featured: document.getElementById('editPFeatured').value === 'true',
       features: document.getElementById('editPFeatures').value.split('\n').filter(f => f.trim()),
     };
-    await saveSettings(); renderPricing(); showToast('Plan updated');
+    if (!await saveSettings()) return false;
+    renderPricing();
+    showToast('Plan updated');
   });
 }
 async function deletePlan(i) {
   if (!confirm('Delete this plan?')) return;
   settings.pricing.plans.splice(i, 1);
-  await saveSettings(); renderPricing(); showToast('Plan deleted');
+  if (!await saveSettings()) return;
+  renderPricing();
+  showToast('Plan deleted');
 }
 
 // ===== TESTIMONIALS =====
@@ -340,7 +440,8 @@ async function saveTestimonialsHeader() {
   settings.testimonials.label = document.getElementById('testimonialsLabel').value;
   settings.testimonials.title = document.getElementById('testimonialsTitle').value;
   settings.testimonials.desc = document.getElementById('testimonialsDesc').value;
-  await saveSettings(); showToast('Testimonials header saved');
+  if (!await saveSettings()) return;
+  showToast('Testimonials header saved');
 }
 async function addTestimonial() {
   const text = document.getElementById('newTestimonialText').value.trim();
@@ -350,10 +451,12 @@ async function addTestimonial() {
   if (!settings.testimonials) settings.testimonials = { items: [] };
   if (!settings.testimonials.items) settings.testimonials.items = [];
   settings.testimonials.items.push({ text, name, role });
+  if (!await saveSettings()) return;
   document.getElementById('newTestimonialText').value = '';
   document.getElementById('newTestimonialName').value = '';
   document.getElementById('newTestimonialRole').value = '';
-  await saveSettings(); renderTestimonials(); showToast('Testimonial added');
+  renderTestimonials();
+  showToast('Testimonial added');
 }
 function editTestimonial(i) {
   const item = settings.testimonials.items[i];
@@ -362,13 +465,17 @@ function editTestimonial(i) {
     <div class="form-row"><div class="form-group"><label>Name</label><input type="text" id="editTName" value="${esc(item.name)}"></div><div class="form-group"><label>Role</label><input type="text" id="editTRole" value="${esc(item.role)}"></div></div>
   `, async () => {
     settings.testimonials.items[i] = { text: document.getElementById('editTText').value, name: document.getElementById('editTName').value, role: document.getElementById('editTRole').value };
-    await saveSettings(); renderTestimonials(); showToast('Testimonial updated');
+    if (!await saveSettings()) return false;
+    renderTestimonials();
+    showToast('Testimonial updated');
   });
 }
 async function deleteTestimonial(i) {
   if (!confirm('Delete this testimonial?')) return;
   settings.testimonials.items.splice(i, 1);
-  await saveSettings(); renderTestimonials(); showToast('Testimonial deleted');
+  if (!await saveSettings()) return;
+  renderTestimonials();
+  showToast('Testimonial deleted');
 }
 
 // ===== ABOUT =====
@@ -379,7 +486,8 @@ async function saveAbout() {
     desc: document.getElementById('aboutDesc').value,
     stats: JSON.parse(document.getElementById('aboutStats').value || '[]'),
   };
-  await saveSettings(); showToast('About section saved');
+  if (!await saveSettings()) return;
+  showToast('About section saved');
 }
 
 // ===== APP =====
@@ -391,7 +499,8 @@ async function saveApp() {
     features: document.getElementById('appFeatures').value.split('\n').filter(f => f.trim()),
     stats: JSON.parse(document.getElementById('appStats').value || '[]'),
   };
-  await saveSettings(); showToast('App section saved');
+  if (!await saveSettings()) return;
+  showToast('App section saved');
 }
 
 // ===== CTA =====
@@ -400,22 +509,37 @@ async function saveCta() {
     title: document.getElementById('ctaTitle').value,
     desc: document.getElementById('ctaDesc').value,
   };
-  await saveSettings(); showToast('CTA section saved');
+  if (!await saveSettings()) return;
+  showToast('CTA section saved');
 }
 
 // ===== FOOTER =====
 async function saveFooter() {
   settings.footerText = document.getElementById('footerText').value;
-  await saveSettings(); showToast('Footer saved');
+  if (!await saveSettings()) return;
+  showToast('Footer saved');
 }
 
 // ===== UTILS =====
 async function saveSettings() {
   try {
-    const res = await fetch('/api/settings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(settings) });
+    const res = await fetch('/api/settings', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(settings),
+    });
     const data = await res.json();
-    if (data.success) settings = data.settings;
-  } catch { showToast('Save failed', true); }
+    if (!res.ok || !data.success) {
+      showToast(data.error || 'Save failed.', true);
+      return false;
+    }
+    settings = data.settings;
+    return true;
+  } catch {
+    showToast('Save failed. Please try again.', true);
+    return false;
+  }
 }
 
 function showToast(msg, isError = false) {
@@ -433,7 +557,9 @@ function showModal(title, bodyHtml, onSave) {
   overlay.className = 'modal-overlay';
   overlay.innerHTML = `<div class="modal"><h3>${title}</h3>${bodyHtml}<div class="modal-actions"><button class="btn btn-outline" onclick="this.closest('.modal-overlay').remove()">Cancel</button><button class="btn btn-primary" id="modalSaveBtn">Save</button></div></div>`;
   document.body.appendChild(overlay);
-  overlay.querySelector('#modalSaveBtn').addEventListener('click', async () => { await onSave(); overlay.remove(); });
+  overlay.querySelector('#modalSaveBtn').addEventListener('click', async () => {
+    if (await onSave() !== false) overlay.remove();
+  });
 }
 
-loadSettings();
+initializeAdmin();

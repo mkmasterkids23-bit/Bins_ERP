@@ -1,0 +1,9 @@
+.env
+.env.*
+data/admin-credentials.json
+test/
+test-signin.js
+test-signin.ps1
+server.local.js
+scripts/
+db/

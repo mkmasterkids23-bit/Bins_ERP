@@ -110,6 +110,7 @@ body {
   max-width: 700px;
   animation: fadeIn 0.2s ease;
 }
+body.admin-auth-pending .admin-layout { visibility: hidden; }
 .panel.hidden { display: none; }
 .panel h2 {
   font-size: 1.25rem;

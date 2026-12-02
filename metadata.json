@@ -1,0 +1,6 @@
+{
+  "name": "Bins ERP",
+  "description": "Enterprise Resource Planning platform with database-backed CMS, client directory, community updates, and trial lead management.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

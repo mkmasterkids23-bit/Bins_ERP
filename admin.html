@@ -111,11 +111,11 @@
     </div>
     <form id="loginForm">
       <div class="form-group">
-        <label>Password</label>
-        <input type="password" id="password" placeholder="Enter admin password" autofocus>
+        <label for="password">Password</label>
+        <input type="password" id="password" placeholder="Enter admin password" autocomplete="current-password" autofocus required>
       </div>
       <button type="submit" class="login-btn">Sign In</button>
-      <p class="error-msg" id="errorMsg">Invalid password. Try again.</p>
+      <p class="error-msg" id="errorMsg" role="status" aria-live="polite">Invalid password. Try again.</p>
     </form>
     <a href="index.html" class="back-link">← Back to website</a>
   </div>
@@ -124,22 +124,27 @@
       e.preventDefault();
       const password = document.getElementById('password').value;
       const errorMsg = document.getElementById('errorMsg');
+      const submitButton = e.currentTarget.querySelector('button[type="submit"]');
+      submitButton.disabled = true;
       try {
         const res = await fetch('/api/login', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
+          credentials: 'same-origin',
           body: JSON.stringify({ password })
         });
         const data = await res.json();
-        if (data.success) {
-          sessionStorage.setItem('adminToken', data.token);
+        if (res.ok && data.success) {
           window.location.href = 'admin-dashboard.html';
         } else {
+          errorMsg.textContent = data.error || 'Invalid password. Try again.';
           errorMsg.style.display = 'block';
         }
       } catch {
-        errorMsg.textContent = 'Server error. Is the server running?';
+        errorMsg.textContent = 'Unable to reach the sign-in service. Please try again.';
         errorMsg.style.display = 'block';
+      } finally {
+        submitButton.disabled = false;
       }
     });
   </script>
