@@ -19,6 +19,7 @@
     }
   ],
   "env": {
-    "GEMINI_API_KEY": "@geminikey"
+    "ADMIN_PASSWORD": "admin123",
+    "DATABASE_URL": "postgresql://postgres:admin123@localhost:5432/bins_erp"
   }
 }
